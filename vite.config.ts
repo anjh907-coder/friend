@@ -6,6 +6,9 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    // Relative asset paths so GitHub Pages (https://<user>.github.io/<repo>/)
+    // and local/preview hosting both resolve JS/CSS bundles without 404 errors.
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
@@ -24,6 +27,15 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          // Ensure GitHub Pages serves static assets without Jekyll interference
+          // and falls back cleanly on direct subpath reloads.
+          if (fs.existsSync(distDir)) {
+            fs.writeFileSync(path.join(distDir, '.nojekyll'), '');
+            const builtIndex = path.join(distDir, 'index.html');
+            if (fs.existsSync(builtIndex)) {
+              fs.copyFileSync(builtIndex, path.join(distDir, '404.html'));
+            }
           }
         },
       },
