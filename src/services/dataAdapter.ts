@@ -16,7 +16,8 @@ const STORAGE_KEYS = {
  * 교사용 콘솔의 [구글 시트 연동] 메뉴에 입력한 뒤 [GitHub 배포용 HTML 저장]을 누르면
  * 해당 URL이 고정 내장된 index.html 파일이 생성됩니다.
  */
-export const FIXED_GAS_WEB_APP_URL = '';
+export const FIXED_GAS_WEB_APP_URL =
+  'https://script.google.com/macros/s/AKfycbxKGKpXcv1JU_gT4CMTz1V1l9WBMwWhaRFCGGIlwU69DoVorfD-RuOTcDjsVQXWbMpY/exec';
 
 export const GOOGLE_APPS_SCRIPT_CODE = `/**
  * ============================================================================

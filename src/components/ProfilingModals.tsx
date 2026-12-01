@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import {
   DataAdapter,
+  FIXED_GAS_WEB_APP_URL,
   GOOGLE_APPS_SCRIPT_CODE,
   getActiveGasUrl,
   setSavedGasUrl,
@@ -140,6 +141,7 @@ interface SheetConfigModalProps {
 }
 
 export function SheetConfigModal({ onSaved, onClose }: SheetConfigModalProps) {
+  const isLockedInCode = Boolean(FIXED_GAS_WEB_APP_URL.trim());
   const [urlInput, setUrlInput] = useState(getActiveGasUrl());
   const [testing, setTesting] = useState(false);
   const [statusMsg, setStatusMsg] = useState<{
@@ -150,7 +152,7 @@ export function SheetConfigModal({ onSaved, onClose }: SheetConfigModalProps) {
 
   const handleTestAndSave = async (e: FormEvent) => {
     e.preventDefault();
-    const cleaned = urlInput.trim();
+    const cleaned = isLockedInCode ? FIXED_GAS_WEB_APP_URL.trim() : urlInput.trim();
     if (!cleaned) {
       setSavedGasUrl('');
       await onSaved();
@@ -165,11 +167,13 @@ export function SheetConfigModal({ onSaved, onClose }: SheetConfigModalProps) {
     setStatusMsg(null);
     try {
       const { studentCount } = await DataAdapter.testConnection(cleaned);
-      setSavedGasUrl(cleaned);
+      if (!isLockedInCode) {
+        setSavedGasUrl(cleaned);
+      }
       await onSaved();
       setStatusMsg({
         type: 'ok',
-        text: `고정 구글 시트 연결 성공! 현재 시트에 저장된 학생 ${studentCount}명을 불러왔습니다. 이제 상단 [GitHub 배포용 HTML 저장]을 누르면 이 시트 주소가 자동 고정된 index.html이 생성됩니다.`,
+        text: `고정 구글 시트 연결 정상! 현재 시트에 저장된 학생 ${studentCount}명을 동기화했습니다.`,
       });
     } catch (err) {
       setStatusMsg({
@@ -206,7 +210,7 @@ export function SheetConfigModal({ onSaved, onClose }: SheetConfigModalProps) {
           <div className="flex items-center gap-2.5">
             <Database className="h-5 w-5 text-sky-600" />
             <h3 className="font-display text-xl font-bold text-slate-900">
-              고정 구글 시트 연동 설정 (GitHub Pages 배포용)
+              고정 구글 시트 연동 상태
             </h3>
           </div>
           <button
@@ -225,27 +229,38 @@ export function SheetConfigModal({ onSaved, onClose }: SheetConfigModalProps) {
               htmlFor="gas-url-input"
               className="block text-sm font-bold text-slate-900"
             >
-              Google Apps Script 웹 앱 URL
+              고정된 Google Apps Script 웹 앱 URL
             </label>
             <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 id="gas-url-input"
                 type="url"
                 value={urlInput}
+                readOnly={isLockedInCode}
                 onChange={(e) => setUrlInput(e.target.value)}
                 placeholder="https://script.google.com/macros/s/.../exec"
-                className="font-mono-tabular flex-1 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:border-sky-600 focus:outline-none focus:ring-2 focus:ring-sky-100"
+                className={`font-mono-tabular flex-1 rounded-lg border px-4 py-2.5 text-sm focus:outline-none ${
+                  isLockedInCode
+                    ? 'border-emerald-300 bg-emerald-50/50 text-slate-700'
+                    : 'border-slate-300 bg-white text-slate-900 placeholder-slate-400 focus:border-sky-600 focus:ring-2 focus:ring-sky-100'
+                }`}
               />
               <button
                 type="submit"
                 disabled={testing}
                 className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-sky-600 px-5 py-2 text-sm font-bold text-white hover:bg-sky-700 disabled:opacity-50 whitespace-nowrap shrink-0"
               >
-                {testing ? '연결 확인 중...' : '연결 테스트 및 저장'}
+                {testing
+                  ? '연결 확인 중...'
+                  : isLockedInCode
+                  ? '연결 확인 및 동기화'
+                  : '연결 테스트 및 저장'}
               </button>
             </div>
             <p className="text-xs text-slate-500">
-              URL을 저장한 뒤 상단 <strong>[GitHub 배포용 HTML 저장]</strong>을 누르면, 이 시트 주소가 코드에 고정 내장된 <code>index.html</code>이 내려받아집니다. (비우고 저장하면 로컬 더미 모드로 복귀)
+              {isLockedInCode
+                ? '이 구글 시트 주소가 코드에 영구 고정되어 있어, GitHub에 배포하면 별도 설정 없이 모든 학생·교사 기기에서 자동으로 동일 DB에 연결됩니다.'
+                : 'URL을 저장한 뒤 상단 [GitHub 배포용 HTML 저장]을 누르면 이 시트 주소가 자동 고정됩니다.'}
             </p>
 
             {statusMsg && (
