@@ -1,0 +1,6 @@
+{
+  "name": "DATA PROFILER: 용의자 추적 프로토콜",
+  "description": "중학교 3학년 정보·데이터 과학 수업을 위한 데이터 구조화, 다중 조건 필터링(AND), 정보 이득(Information Gain) 체험형 프로파일링 웹 애플리케이션",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
